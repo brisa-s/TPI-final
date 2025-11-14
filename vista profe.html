@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Profesor - Gestión de Notas</title>
+    <style>
+        /* ==========================================================
+        NUEVOS ESTILOS DEL HEADER Y FOOTER
+        ========================================================== */
+        .school-header {
+            background-color: #b80d0d; /* Azul de ejemplo */
+            color: white;
+            padding: 15px 20px;
+            display: flex; 
+            align-items: center; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .logo-container {
+            flex-shrink: 0;
+            margin-right: 20px;
+        }
+
+        .school-logo {
+            width: 80px; /* Tamaño del logo */
+            height: auto;
+            border-radius: 50%;
+        }
+
+        .info-container {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .school-header h1 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .school-header p {
+            margin: 2px 0;
+            font-size: 0.9em;
+        }
+
+        .school-footer {
+            background-color: #333; /* Fondo oscuro */
+            color: #f0f0f0; /* Texto claro */
+            text-align: center;
+            padding: 10px 20px;
+            font-size: 0.8em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Contenedor principal para manejar el espaciado y el footer */
+        .main-content {
+            flex-grow: 1; /* Esto es clave para empujar el footer hacia abajo */
+            width: 100%;
+        }
+
+        /* ==========================================================
+        BASE (ESTILO ORIGINAL MODIFICADO LIGERAMENTE)
+        ========================================================== */
+        body {
+            /* MODIFICACIÓN CLAVE (ÚNICA): Necesaria para apilar header, main y footer */
+            display: flex;
+            flex-direction: column; 
+            min-height: 100vh;
+            padding: 0; /* Se elimina el padding para que header/footer ocupen todo el ancho */
+            /* *** FIN MODIFICACIÓN CLAVE *** */
+            
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            /* padding: 20px; <--- Eliminado aquí, ahora .container maneja el espaciado */
+        }
+        
+        /* ==========================================================
+        ESTILOS ORIGINALES (NO MODIFICADOS)
+        ========================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 { color: #d00404; text-align: center; margin-bottom: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .assignment-selector { margin-bottom: 20px; }
+        .assignment-selector label { font-weight: bold; display: block; margin-bottom: 8px; color: #333; }
+        .assignment-selector select { 
+            padding: 10px; 
+            border-radius: 4px; 
+            border: 1px solid #ce0000; 
+            width: 100%; 
+            max-width: 400px; 
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .table-container { 
+            overflow-x: auto; 
+            margin-top: 15px;
+        }
+        #grades-management {
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        #grades-management h2 {
+            color: #d00404;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        /* Estilos de la tabla de notas */
+        #grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+        }
+        #grades-table th, #grades-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        #grades-table th {
+            background-color: #333;
+            color: white;
+            text-align: center;
+        }
+        #grades-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        #grades-table input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            text-align: center;
+        }
+        .action-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        .action-btn.primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .action-btn.primary:hover {
+            background-color: #0056b3;
+        }
+        .action-btn.danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .action-btn.danger:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="school-header">
+        <div class="logo-container">
+            <img src="ruta/del/logo.png" alt="Logo de la Escuela" class="school-logo">
+        </div>
+         <div class="info-container">
+            <h1>Colegio Provincia DR Ernesto Guevara</h1>
+            <p>Dirección: Río Candelaria 3460, V9420 Río Grande, Tierra del Fuego</p>
+            <p>Teléfono: 02964 30-0532  GM: cpdeguevara.sec@tdf.edu.ar </p>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="container">
+            <div class="header">
+                <h1 id="welcome-message">Bienvenido Profesor(a)</h1>
+                <button id="logout-btn" class="action-btn danger">Cerrar Sesión</button>
+            </div>
+
+            <div class="assignment-selector">
+                <label for="assignment-select">Seleccione Asignación (Materia y Curso):</label>
+                <select id="assignment-select">
+                    <option value="">Cargando asignaciones...</option>
+                </select>
+            </div>
+
+            <div id="grades-management" style="display: none;">
+                <h2>Notas del Curso <span id="current-course"></span> - <span id="current-subject"></span></h2>
+                
+                <div class="table-container">
+                    <table id="grades-table">
+                        <thead>
+                            <tr>
+                                <th>DNI</th>
+                                <th>Alumno</th>
+                                <th colspan="4">1er Trimestre</th>
+                                <th colspan="4">2do Trimestre</th>
+                                <th colspan="3">Instancias Finales</th>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th></th>
+                                <th>P1_1</th>
+                                <th>P1_2</th>
+                                <th>Final 1</th>
+                                <th>Recup 1</th>
+                                <th>P2_1</th>
+                                <th>P2_2</th>
+                                <th>Final 2</th>
+                                <th>Recup 2</th>
+                                <th>Anual</th>
+                                <th>Rec. Dic</th>
+                                <th>Rec. Feb</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-grades-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <button id="save-grades-btn" class="action-btn primary">Guardar Todas las Notas</button>
+                </div>
+            </div>
+        </div>
+        </main>
+    <footer class="school-footer">
+        <p>Sistema desarrollado por **Nexus Technology** © 2024</p>
+    </footer>
+    <script src="vista_profe.js"></script> 
+</body>
+</html>

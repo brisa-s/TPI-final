@@ -1,0 +1,137 @@
+<script>
+/* --- Lógica de JavaScript para la interactividad de la página --- */
+
+// URL del servidor de la API para la tabla de alumnos
+const API_URL = 'http://localhost:3000/api/alumnos';
+
+// Resto de las referencias a elementos HTML...
+
+// Función para CARGAR los alumnos de la base de datos
+async function loadUsers() {
+    try {
+        const response = await fetch(API_URL); // Petición a la nueva URL
+        if (!response.ok) {
+            throw new Error('Error al cargar los alumnos.');
+        }
+        const users = await response.json();
+        renderTable(users);
+    } catch (error) {
+        console.error('Error:', error);
+        alert('No se pudieron cargar los datos de los alumnos. Revisa el servidor.');
+    }
+}
+
+// Función para RENDERIZAR la tabla
+function renderTable(users) {
+    userTableBody.innerHTML = '';
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        row.setAttribute('data-dni', user.dni);
+        row.innerHTML = `
+            <td data-field="nombre">${user.nombre}</td>
+            <td data-field="dni">${user.dni}</td>
+            <td data-field="rol">Alumno</td>
+            <td data-field="curso">${user.curso || 'N/A'}</td>
+            <td class="actions-cell">
+                <button class="edit-btn">Editar</button>
+                <button class="delete-btn">Eliminar</button>
+            </td>
+        `;
+        userTableBody.appendChild(row);
+    });
+}
+
+// Evento para GUARDAR un nuevo alumno
+saveNewUserBtn.addEventListener('click', async () => {
+    const name = document.getElementById('new-name').value;
+    const dni = document.getElementById('new-dni').value;
+    const rol = document.getElementById('new-rol').value;
+    const course = (rol === 'alumno') ? document.getElementById('new-course').value : null;
+
+    if (!name || !dni || rol !== 'alumno') {
+        alert('Esta sección es solo para alumnos. Por favor, complete los campos.');
+        return;
+    }
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ nombre: name, dni, curso: course }), // Envía solo los datos necesarios
+        });
+        const result = await response.json();
+        alert(result.message);
+        newUserForm.classList.add('hidden');
+        document.getElementById('new-name').value = '';
+        document.getElementById('new-dni').value = '';
+        loadUsers();
+    } catch (error) {
+        console.error('Error al crear alumno:', error);
+        alert('Ocurrió un error al guardar el alumno.');
+    }
+});
+
+// Eventos de delegación para la tabla (sin cambios en la lógica de edición y eliminación)
+userTableBody.addEventListener('click', async (e) => {
+    const row = e.target.closest('tr');
+    if (!row) return;
+
+    const oldDni = row.getAttribute('data-dni');
+
+    if (e.target.classList.contains('delete-btn')) {
+        if (confirm("¿Estás seguro de que quieres eliminar este alumno?")) {
+            try {
+                const response = await fetch(`${API_URL}/${oldDni}`, {
+                    method: 'DELETE',
+                });
+                const result = await response.json();
+                alert(result.message);
+                loadUsers();
+            } catch (error) {
+                console.error('Error al eliminar:', error);
+                alert('Ocurrió un error al eliminar el alumno.');
+            }
+        }
+    } else if (e.target.classList.contains('edit-btn')) {
+        const isEditing = row.classList.contains('editing');
+        if (isEditing) {
+            saveRow(row);
+        } else {
+            editRow(row);
+        }
+    }
+});
+
+async function saveRow(row) {
+    row.classList.remove('editing');
+    const cells = row.querySelectorAll('td');
+    const oldDni = row.getAttribute('data-dni');
+
+    const newName = cells[0].querySelector('input').value;
+    const newDni = cells[1].querySelector('input').value;
+    const newCourse = cells[3].querySelector('select') ? cells[3].querySelector('select').value : 'N/A';
+
+    try {
+        const response = await fetch(`${API_URL}/${oldDni}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ nombre: newName, dni: newDni, curso: newCourse }),
+        });
+        const result = await response.json();
+        alert(result.message);
+        loadUsers();
+    } catch (error) {
+        console.error('Error al actualizar:', error);
+        alert('Ocurrió un error al actualizar el alumno.');
+    }
+}
+
+// El resto de tus funciones como `editRow` y `toggleCourseInEdit` permanecen igual
+// pero adaptadas para usar solo los campos de la tabla `alumnos`.
+
+document.addEventListener('DOMContentLoaded', loadUsers);
+</script>

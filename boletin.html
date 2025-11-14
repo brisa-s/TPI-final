@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletín de Calificaciones</title>
+    <style>
+        /* ==========================================================
+        NUEVOS ESTILOS DEL HEADER Y FOOTER
+        ========================================================== */
+        .school-header {
+            background-color: #b80d0d; /* Azul de ejemplo */
+            color: white;
+            padding: 15px 20px;
+            display: flex; 
+            align-items: center; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .logo-container {
+            flex-shrink: 0;
+            margin-right: 20px;
+        }
+
+        .school-logo {
+            width: 80px; /* Tamaño del logo */
+            height: auto;
+            border-radius: 50%;
+        }
+
+        .info-container {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .school-header h1 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .school-header p {
+            margin: 2px 0;
+            font-size: 0.9em;
+        }
+
+        .school-footer {
+            background-color: #333; /* Fondo oscuro */
+            color: #f0f0f0; /* Texto claro */
+            text-align: center;
+            padding: 10px 20px;
+            font-size: 0.8em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Contenedor principal para manejar el espaciado y el footer */
+        .main-content {
+            flex-grow: 1; /* Esto es clave para empujar el footer hacia abajo */
+            width: 100%;
+            /* El margin: auto centra el contenido si no es 100% de ancho, pero tu .container lo hace */
+        }
+        
+        /* ==========================================================
+        CSS BOLETÍN (ESTILOS ORIGINALES MODIFICADOS LIGERAMENTE)
+        ========================================================== */
+        body { 
+            /* MODIFICACIÓN CLAVE (ÚNICA): Necesaria para apilar header, main y footer */
+            display: flex;
+            flex-direction: column; 
+            min-height: 100vh;
+            margin: 0; /* Se elimina el margin para que header/footer ocupen todo el ancho */
+            /* *** FIN MODIFICACIÓN CLAVE *** */
+            
+            font-family: Arial, sans-serif; 
+            background-color: #f4f4f4; 
+            background-image: url('https://www.publicdomainpictures.net/pictures/130000/velka/red-top-gradient-background.jpg');
+            background-attachment: fixed; /* Mantiene la imagen fija */
+            background-size: cover; /* Asegura que la imagen cubra todo el fondo */
+        }
+        
+        /* Ajuste del container original para centrarlo dentro del nuevo <main> */
+        .container {
+            margin: 20px auto; /* Mantiene el espaciado vertical y centra */
+            width: 95%; /* Ajuste para evitar desbordes */
+            max-width: 1200px;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #d10808; }
+        .user-info { margin-bottom: 20px; font-size: 1.1em; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background-color: white; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background-color: #d10808; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        #logout-btn { background-color: #333; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        /* Estilo para notas desaprobadas (asumiendo 7 es la mínima para aprobar) */
+        .nota-desaprobada { font-weight: bold; color: red; }
+        .nota-recuperatorio { background-color: #3bff58; }
+    </style>
+</head>
+<body>
+
+    <header class="school-header">
+        <div class="logo-container">
+            <img src="ruta/del/logo.png" alt="Logo de la Escuela" class="school-logo">
+        </div>
+         <div class="info-container">
+            <h1>Colegio Provincia DR Ernesto Guevara</h1>
+            <p>Dirección: Río Candelaria 3460, V9420 Río Grande, Tierra del Fuego</p>
+            <p>Teléfono: 02964 30-0532  GM: cpdeguevara.sec@tdf.edu.ar </p>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="container">
+            <header>
+                <h1>Boletín de Calificaciones</h1>
+                <button id="logout-btn">Cerrar Sesión</button>
+            </header>
+
+            <div class="user-info">
+                <p id="user-info">Alumno: Cargando...</p>
+                <p id="course-info">DNI: N/A | Curso: N/A</p>
+            </div>
+
+            <div class="boletin-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Materia</th>
+                            <th colspan="4">1er Trimestre</th>
+                            <th colspan="4">2do Trimestre</th>
+                            <th colspan="3">Instancias Anuales</th>
+                        </tr>
+                        <tr>
+                            <th>P1.1</th>
+                            <th>P1.2</th>
+                            <th>Final</th>
+                            <th>Rec.</th>
+                            <th>P2.1</th>
+                            <th>P2.2</th>
+                            <th>Final</th>
+                            <th>Rec.</th>
+                            <th>Final Anual</th>
+                            <th>Rec. Dic.</th>
+                            <th>Rec. Feb.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="boletin-grades-body">
+                        <tr><td colspan="12">Cargando notas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </main>
+    <footer class="school-footer">
+        <p>Sistema desarrollado por **Nexus Technology** © 2024</p>
+    </footer>
+    </body>
+</html>
+    <script>
+        // ==========================================================
+        // VARIABLES GLOBALES
+        // ==========================================================
+        const BASE_API_URL = 'http://localhost:3000/api';
+        const API_URL_BOLETIN = (dni) => `${BASE_API_URL}/boletin/${dni}`;
+        
+        let currentUser = null;
+        let jwtToken = null; 
+        
+        // 🏆 CORRECCIÓN: Se obtiene el elemento del DOM correctamente
+        const gradesBody = document.getElementById('boletin-grades-body'); 
+        
+        // FUNCIÓN HELPER: Crea los encabezados con el token JWT
+        const getAuthHeaders = (extraHeaders = {}) => {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${jwtToken}`, 
+                ...extraHeaders
+            };
+        };
+
+        // Función para formatear la nota (muestra un guion si es null)
+        const formatGrade = (grade, isRecuperatorio = false) => {
+            if (grade === null || grade === undefined) return '-';
+            
+            // Asumiendo la nota de aprobación es 7 o superior
+            const isDisapproved = parseFloat(grade) < 7 && parseFloat(grade) !== 0; 
+            const formatted = parseFloat(grade).toFixed(1);
+            
+            let className = '';
+            if (isDisapproved) {
+                className = 'nota-desaprobada';
+            } else if (isRecuperatorio) {
+                className = 'nota-recuperatorio';
+            }
+            
+            return `<span class="${className}">${formatted}</span>`;
+        };
+
+        // ==========================================================
+        // FUNCIONES DE CARGA DE DATOS
+        // ==========================================================
+
+        const loadBoletin = async () => {
+            const dniUsuarioLogueado = currentUser ? String(currentUser.DNI).trim() : null; 
+            
+            // 🏆 CORRECCIÓN: Validación de existencia de gradesBody y usuario
+            if (!gradesBody) {
+                console.error("Error: Elemento 'boletin-grades-body' no encontrado en el DOM.");
+                return;
+            }
+
+            if (!dniUsuarioLogueado) {
+                gradesBody.innerHTML = '<tr><td colspan="12">Error: DNI de alumno no encontrado.</td></tr>';
+                console.error("Error: DNI de alumno no encontrado para cargar el boletín.");
+                return;
+            }
+
+            gradesBody.innerHTML = '<tr><td colspan="12">Cargando notas...</td></tr>';
+
+            try {
+                const response = await fetch(API_URL_BOLETIN(dniUsuarioLogueado), {
+                    headers: getAuthHeaders()
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'Error desconocido.' }));
+                    throw new Error(`Error al obtener el boletín. Código: ${response.status}. Mensaje: ${errorData.message}`);
+                }
+                
+                const { userInfo, grades } = await response.json();
+
+                // Actualizar la información del curso
+                document.getElementById('course-info').textContent = `DNI: ${userInfo.DNI} | Curso: ${userInfo.Nombre_Curso || 'N/A'}`;
+                
+                if (grades.length === 0) {
+                    gradesBody.innerHTML = '<tr><td colspan="12">No se encontraron notas para las materias asignadas.</td></tr>';
+                    return;
+                }
+
+                // Renderizar las notas
+                renderGrades(grades);
+
+            } catch (error) {
+                console.error('Error al cargar boletín:', error);
+                gradesBody.innerHTML = `<tr><td colspan="12">Error al cargar: ${error.message}</td></tr>`;
+                
+                if (error.message.includes('Token') || error.message.includes('acceso')) {
+                    alert('Sesión expirada o inválida. Por favor, inicie sesión de nuevo.');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('currentUser');
+                    window.location.href = 'login para acceder.html';
+                }
+            }
+        };
+
+        // Función que renderiza los datos en la tabla (actualizada para todos los campos)
+        const renderGrades = (grades) => {
+            if (!gradesBody) return; // Validación de seguridad
+
+            gradesBody.innerHTML = ''; // Limpiar el contenido existente
+
+            grades.forEach(grade => {
+                const row = gradesBody.insertRow();
+                
+                // Columna de Materia
+                row.insertCell().textContent = grade.Nombre_Materia;
+                
+                // 1er Trimestre
+                row.insertCell().innerHTML = formatGrade(grade.Nota1_P1);
+                row.insertCell().innerHTML = formatGrade(grade.Nota2_P1);
+                row.insertCell().innerHTML = formatGrade(grade.Final1);
+                row.insertCell().innerHTML = formatGrade(grade.Recuperatorio1, true); // Recuperatorio
+                
+                // 2do Trimestre
+                row.insertCell().innerHTML = formatGrade(grade.Nota1_P2);
+                row.insertCell().innerHTML = formatGrade(grade.Nota2_P2);
+                row.insertCell().innerHTML = formatGrade(grade.Final2);
+                row.insertCell().innerHTML = formatGrade(grade.Recuperatorio2, true); // Recuperatorio
+                
+                // Instancias Anuales
+                row.insertCell().innerHTML = formatGrade(grade.Final_Anual);
+                row.insertCell().innerHTML = formatGrade(grade.RecDiciembre, true); // Recuperatorio Diciembre
+                row.insertCell().innerHTML = formatGrade(grade.RecFebrero, true); // Recuperatorio Febrero
+            });
+        };
+
+        // ==========================================================
+        // INICIALIZACIÓN Y EVENTOS
+        // ==========================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            jwtToken = localStorage.getItem('token');
+            try {
+                currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            } catch (e) {
+                console.error('Error al parsear currentUser:', e);
+                currentUser = null;
+            }
+
+            // 🏆 CORRECCIÓN: Verificar que el rol existe y usar Rol o rol
+            const userRole = currentUser && (currentUser.Rol || currentUser.rol) ? (currentUser.Rol || currentUser.rol).toLowerCase().trim() : '';
+            const dniUsuarioLogueado = currentUser ? String(currentUser.DNI).trim() : null; 
+            
+            // Validación de acceso
+            if (!currentUser || userRole !== 'alumno' || !jwtToken || !dniUsuarioLogueado) {
+                alert('Acceso denegado. Se requiere ser Alumno e iniciar sesión correctamente.');
+                localStorage.removeItem('token');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login para acceder.html';
+                return;
+            }
+
+            // Configura la información básica del usuario en el DOM
+            document.getElementById('user-info').textContent = `Alumno: ${currentUser.Nombre_Apellido || currentUser.DNI}`;
+            document.getElementById('course-info').textContent = `DNI: ${currentUser.DNI} | Curso: ${currentUser.Nombre_Curso || 'N/A'}`; // Inicializado
+
+            // Cargar el boletín
+            loadBoletin();
+            
+            // Evento: Logout
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login para acceder.html';
+            });
+        });
+    </script>
+</body>
+</html>

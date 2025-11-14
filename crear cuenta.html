@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta - Colegio Guevara</title>
+    <style>
+        /* --- ESTILOS BÁSICOS --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #bda2a2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+           
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center center;
+        }
+        .registro-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            text-align: left;
+        }
+        .registro-container h2 {
+            text-align: center;
+            color: #d10808;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; 
+        }
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-registro {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            background-color: #d10808;
+            color: white;
+        }
+        .btn-registro:hover {
+            background-color: #a00606;
+        }
+        /* Estilos del PopUp de confirmación (el cartel) */
+        .hidden {
+            display: none !important;
+        }
+        #popup-confirmacion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            /* Importante: Flex lo muestra centrado cuando JS lo activa */
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000; /* Asegura que esté encima de todo */
+        }
+        .popup-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        .popup-content h3 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="registro-container">
+        <h2>Crear Cuenta de Alumno</h2>
+        <form id="registro-form">
+            
+            <div class="form-group">
+                <label for="reg-dni">DNI</label>
+                <input type="number" id="reg-dni" name="DNI" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reg-nombre-apellido">Nombre y Apellido</label>
+                <input type="text" id="reg-nombre-apellido" name="Nombre_Apellido" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="reg-password">Contraseña</label>
+                <input type="password" id="reg-password" name="Password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="reg-curso">Curso</label>
+                <select id="reg-curso" name="ID_curso" required>
+                    <option value="">Cargando Cursos...</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-registro">Registrarse</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="popup-confirmacion" class="hidden">
+        <div class="popup-content">
+            <h3>¡Registro Exitoso! ✅</h3>
+            <p>Tu cuenta ha sido creada como **Alumno**.</p>
+            <p>Ahora puedes iniciar sesión con tu DNI y Contraseña.</p>
+            <button id="close-popup-btn" class="btn-registro">Continuar</button>
+        </div>
+    </div>
+
+
+<script>
+    // ==========================================================
+    // CONFIGURACIÓN Y DECLARACIÓN
+    // ==========================================================
+    const API_URL_REGISTRO = 'http://localhost:3000/api/registro';
+    const API_URL_CURSOS = 'http://localhost:3000/api/cursos'; 
+
+    const registroForm = document.getElementById('registro-form');
+    const cursoSelect = document.getElementById('reg-curso');
+    // Elementos del popup
+    const popupConfirmacion = document.getElementById('popup-confirmacion');
+    const closePopupBtn = document.getElementById('close-popup-btn');
+
+    // ==========================================================
+    // 1. CARGA DE CURSOS
+    // ==========================================================
+    const populateDropdown = (selectElement, data, valueKey, textKey, defaultText = 'Seleccione Curso') => {
+        if (!selectElement) return;
+        selectElement.innerHTML = `<option value="">${defaultText}</option>`;
+        if (Array.isArray(data)) {
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = String(item[valueKey]); 
+                option.textContent = item[textKey];
+                selectElement.appendChild(option);
+            });
+        }
+    };
+
+    const loadCourses = async () => {
+        try {
+            const response = await fetch(API_URL_CURSOS);
+            if (!response.ok) {
+                throw new Error('Error al obtener la lista de cursos.');
+            }
+            const cursos = await response.json();
+            populateDropdown(cursoSelect, cursos, 'ID_curso', 'Nombre_Curso');
+            
+        } catch (error) {
+            console.error('Error al cargar cursos:', error);
+            cursoSelect.innerHTML = '<option value="">ERROR al cargar</option>';
+            alert('Error al cargar cursos: ' + error.message);
+        }
+    };
+
+    // ==========================================================
+    // 2. MANEJO DEL REGISTRO
+    // ==========================================================
+    registroForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        // Obtener valores de los campos
+        const dni = document.getElementById('reg-dni').value.trim();
+        const nombre_apellido = document.getElementById('reg-nombre-apellido').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const ID_curso = cursoSelect.value; 
+
+        // Validación reforzada (incluyendo ID_curso)
+        if (!dni || !nombre_apellido || !password || !ID_curso) {
+            alert('Por favor, complete todos los campos obligatorios, incluyendo el Curso.');
+            return;
+        }
+
+        const datosUsuario = {
+            DNI: dni,
+            Nombre_Apellido: nombre_apellido,
+            Password: password, 
+            ID_curso: parseInt(ID_curso)
+        };
+        
+        console.log('Datos de registro a enviar:', datosUsuario); 
+
+        try {
+            const response = await fetch(API_URL_REGISTRO, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosUsuario)
+            });
+
+            const result = await response.json(); 
+            
+            if (response.ok) {
+                // 🚀 ESTO ACTIVA EL CARTEL DE CONFIRMACIÓN
+                registroForm.reset(); 
+                document.querySelector('.registro-container').style.display = 'none';
+                popupConfirmacion.style.display = 'flex'; // Cambia 'none' a 'flex' para mostrarlo
+                
+            } else if (response.status === 409) {
+                alert('El DNI ingresado ya se encuentra registrado.');
+            } else {
+                alert('Error al registrar: ' + (result.message || 'Error desconocido.'));
+            }
+        } catch (error) {
+            console.error('Error de red/conexión:', error);
+            alert('Hubo un error de conexión con el servidor. Verifique que Node.js esté ejecutándose.');
+        }
+    });
+
+    // ==========================================================
+    // 3. INICIALIZACIÓN
+    // ==========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCourses(); // Cargar los cursos al iniciar la página
+
+        // 🚀 EVENTO DEL BOTÓN DEL POPUP
+        // Al hacer clic, redirige al login
+        closePopupBtn.addEventListener('click', function() {
+            window.location.href = 'login para acceder.html'; 
+        });
+    });
+    
+</script>
+</body>
+</html>
